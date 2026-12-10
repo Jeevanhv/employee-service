@@ -19,6 +19,28 @@ jobs:
       contents: read
       packages: read
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: employee_service
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d employee_service"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/employee_service
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_FLYWAY_ENABLED: true
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -44,5 +66,5 @@ jobs:
       - name: Build Docker image
         run: docker build --tag employee-service:${{ github.sha }} .
 
-      - name: Show Docker images
+      - name: Show Docker image
         run: docker images employee-service
